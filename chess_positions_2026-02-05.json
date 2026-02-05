@@ -1,0 +1,942 @@
+{
+  "version": "1.0",
+  "exportDate": "2026-02-05T12:02:57.055Z",
+  "positions": {
+    "fou-pion": [
+      {
+        "index": 0,
+        "piece": "♝"
+      },
+      {
+        "index": 1,
+        "piece": "♝"
+      },
+      {
+        "index": 2,
+        "piece": "♝"
+      },
+      {
+        "index": 5,
+        "piece": "♟"
+      },
+      {
+        "index": 7,
+        "piece": "♟"
+      },
+      {
+        "index": 15,
+        "piece": "♝"
+      },
+      {
+        "index": 21,
+        "piece": "♟"
+      },
+      {
+        "index": 23,
+        "piece": "♟"
+      },
+      {
+        "index": 24,
+        "piece": "♝"
+      },
+      {
+        "index": 32,
+        "piece": "♝"
+      },
+      {
+        "index": 35,
+        "piece": "♟"
+      },
+      {
+        "index": 39,
+        "piece": "♟"
+      },
+      {
+        "index": 40,
+        "piece": "♟"
+      },
+      {
+        "index": 48,
+        "piece": "♝"
+      },
+      {
+        "index": 52,
+        "piece": "♝"
+      },
+      {
+        "index": 53,
+        "piece": "♟"
+      },
+      {
+        "index": 56,
+        "piece": "♟"
+      },
+      {
+        "index": 58,
+        "piece": "♟"
+      }
+    ],
+    "tour-cavalier": [
+      {
+        "index": 0,
+        "piece": "♜"
+      },
+      {
+        "index": 11,
+        "piece": "♜"
+      },
+      {
+        "index": 17,
+        "piece": "♜"
+      },
+      {
+        "index": 26,
+        "piece": "♜"
+      },
+      {
+        "index": 37,
+        "piece": "♞"
+      },
+      {
+        "index": 39,
+        "piece": "♞"
+      },
+      {
+        "index": 44,
+        "piece": "♞"
+      },
+      {
+        "index": 46,
+        "piece": "♞"
+      },
+      {
+        "index": 53,
+        "piece": "♞"
+      },
+      {
+        "index": 55,
+        "piece": "♞"
+      },
+      {
+        "index": 60,
+        "piece": "♞"
+      },
+      {
+        "index": 62,
+        "piece": "♞"
+      }
+    ],
+    "roi-pion": [
+      {
+        "index": 0,
+        "piece": "♟"
+      },
+      {
+        "index": 1,
+        "piece": "♟"
+      },
+      {
+        "index": 2,
+        "piece": "♟"
+      },
+      {
+        "index": 3,
+        "piece": "♟"
+      },
+      {
+        "index": 4,
+        "piece": "♟"
+      },
+      {
+        "index": 5,
+        "piece": "♟"
+      },
+      {
+        "index": 6,
+        "piece": "♟"
+      },
+      {
+        "index": 7,
+        "piece": "♟"
+      },
+      {
+        "index": 16,
+        "piece": "♟"
+      },
+      {
+        "index": 17,
+        "piece": "♟"
+      },
+      {
+        "index": 18,
+        "piece": "♟"
+      },
+      {
+        "index": 19,
+        "piece": "♟"
+      },
+      {
+        "index": 20,
+        "piece": "♟"
+      },
+      {
+        "index": 21,
+        "piece": "♟"
+      },
+      {
+        "index": 22,
+        "piece": "♟"
+      },
+      {
+        "index": 23,
+        "piece": "♟"
+      },
+      {
+        "index": 40,
+        "piece": "♚"
+      },
+      {
+        "index": 42,
+        "piece": "♚"
+      },
+      {
+        "index": 44,
+        "piece": "♚"
+      },
+      {
+        "index": 46,
+        "piece": "♚"
+      },
+      {
+        "index": 56,
+        "piece": "♚"
+      },
+      {
+        "index": 58,
+        "piece": "♚"
+      },
+      {
+        "index": 60,
+        "piece": "♚"
+      },
+      {
+        "index": 62,
+        "piece": "♚"
+      }
+    ],
+    "dame-cavalier": [
+      {
+        "index": 0,
+        "piece": "♛"
+      },
+      {
+        "index": 12,
+        "piece": "♞"
+      },
+      {
+        "index": 14,
+        "piece": "♞"
+      },
+      {
+        "index": 15,
+        "piece": "♞"
+      },
+      {
+        "index": 17,
+        "piece": "♛"
+      },
+      {
+        "index": 34,
+        "piece": "♛"
+      },
+      {
+        "index": 46,
+        "piece": "♞"
+      },
+      {
+        "index": 47,
+        "piece": "♞"
+      },
+      {
+        "index": 51,
+        "piece": "♛"
+      }
+    ],
+    "roi-cavalier": [
+      {
+        "index": 0,
+        "piece": "♚"
+      },
+      {
+        "index": 2,
+        "piece": "♚"
+      },
+      {
+        "index": 4,
+        "piece": "♚"
+      },
+      {
+        "index": 6,
+        "piece": "♚"
+      },
+      {
+        "index": 16,
+        "piece": "♚"
+      },
+      {
+        "index": 18,
+        "piece": "♚"
+      },
+      {
+        "index": 20,
+        "piece": "♚"
+      },
+      {
+        "index": 22,
+        "piece": "♚"
+      },
+      {
+        "index": 40,
+        "piece": "♞"
+      },
+      {
+        "index": 42,
+        "piece": "♞"
+      },
+      {
+        "index": 44,
+        "piece": "♞"
+      },
+      {
+        "index": 46,
+        "piece": "♞"
+      },
+      {
+        "index": 49,
+        "piece": "♞"
+      },
+      {
+        "index": 51,
+        "piece": "♞"
+      },
+      {
+        "index": 53,
+        "piece": "♞"
+      },
+      {
+        "index": 55,
+        "piece": "♞"
+      },
+      {
+        "index": 56,
+        "piece": "♞"
+      },
+      {
+        "index": 58,
+        "piece": "♞"
+      },
+      {
+        "index": 60,
+        "piece": "♞"
+      },
+      {
+        "index": 62,
+        "piece": "♞"
+      }
+    ],
+    "roi-fou": [
+      {
+        "index": 0,
+        "piece": "♝"
+      },
+      {
+        "index": 1,
+        "piece": "♝"
+      },
+      {
+        "index": 2,
+        "piece": "♝"
+      },
+      {
+        "index": 7,
+        "piece": "♚"
+      },
+      {
+        "index": 13,
+        "piece": "♚"
+      },
+      {
+        "index": 23,
+        "piece": "♚"
+      },
+      {
+        "index": 24,
+        "piece": "♝"
+      },
+      {
+        "index": 32,
+        "piece": "♝"
+      },
+      {
+        "index": 34,
+        "piece": "♚"
+      },
+      {
+        "index": 39,
+        "piece": "♚"
+      },
+      {
+        "index": 40,
+        "piece": "♝"
+      },
+      {
+        "index": 44,
+        "piece": "♚"
+      },
+      {
+        "index": 57,
+        "piece": "♚"
+      },
+      {
+        "index": 61,
+        "piece": "♚"
+      }
+    ],
+    "tour-roi": [
+      {
+        "index": 0,
+        "piece": "♜"
+      },
+      {
+        "index": 9,
+        "piece": "♜"
+      },
+      {
+        "index": 18,
+        "piece": "♜"
+      },
+      {
+        "index": 27,
+        "piece": "♜"
+      },
+      {
+        "index": 44,
+        "piece": "♚"
+      },
+      {
+        "index": 46,
+        "piece": "♚"
+      },
+      {
+        "index": 60,
+        "piece": "♚"
+      },
+      {
+        "index": 62,
+        "piece": "♚"
+      }
+    ],
+    "dame-pion": [
+      {
+        "index": 0,
+        "piece": "♛"
+      },
+      {
+        "index": 15,
+        "piece": "♟"
+      },
+      {
+        "index": 17,
+        "piece": "♛"
+      },
+      {
+        "index": 29,
+        "piece": "♟"
+      },
+      {
+        "index": 31,
+        "piece": "♟"
+      },
+      {
+        "index": 34,
+        "piece": "♛"
+      },
+      {
+        "index": 46,
+        "piece": "♟"
+      },
+      {
+        "index": 47,
+        "piece": "♟"
+      },
+      {
+        "index": 51,
+        "piece": "♛"
+      }
+    ],
+    "dame-fou": [
+      {
+        "index": 0,
+        "piece": "♛"
+      },
+      {
+        "index": 12,
+        "piece": "♝"
+      },
+      {
+        "index": 14,
+        "piece": "♝"
+      },
+      {
+        "index": 15,
+        "piece": "♝"
+      },
+      {
+        "index": 17,
+        "piece": "♛"
+      },
+      {
+        "index": 31,
+        "piece": "♝"
+      },
+      {
+        "index": 34,
+        "piece": "♛"
+      },
+      {
+        "index": 46,
+        "piece": "♝"
+      },
+      {
+        "index": 47,
+        "piece": "♝"
+      },
+      {
+        "index": 51,
+        "piece": "♛"
+      }
+    ],
+    "cavalier-pion": [
+      {
+        "index": 0,
+        "piece": "♟"
+      },
+      {
+        "index": 1,
+        "piece": "♟"
+      },
+      {
+        "index": 2,
+        "piece": "♟"
+      },
+      {
+        "index": 3,
+        "piece": "♟"
+      },
+      {
+        "index": 4,
+        "piece": "♟"
+      },
+      {
+        "index": 5,
+        "piece": "♟"
+      },
+      {
+        "index": 6,
+        "piece": "♟"
+      },
+      {
+        "index": 7,
+        "piece": "♟"
+      },
+      {
+        "index": 16,
+        "piece": "♟"
+      },
+      {
+        "index": 17,
+        "piece": "♟"
+      },
+      {
+        "index": 18,
+        "piece": "♟"
+      },
+      {
+        "index": 19,
+        "piece": "♟"
+      },
+      {
+        "index": 20,
+        "piece": "♟"
+      },
+      {
+        "index": 21,
+        "piece": "♟"
+      },
+      {
+        "index": 22,
+        "piece": "♟"
+      },
+      {
+        "index": 23,
+        "piece": "♟"
+      },
+      {
+        "index": 33,
+        "piece": "♟"
+      },
+      {
+        "index": 35,
+        "piece": "♟"
+      },
+      {
+        "index": 37,
+        "piece": "♟"
+      },
+      {
+        "index": 39,
+        "piece": "♟"
+      },
+      {
+        "index": 40,
+        "piece": "♞"
+      },
+      {
+        "index": 42,
+        "piece": "♞"
+      },
+      {
+        "index": 44,
+        "piece": "♞"
+      },
+      {
+        "index": 46,
+        "piece": "♞"
+      },
+      {
+        "index": 49,
+        "piece": "♞"
+      },
+      {
+        "index": 51,
+        "piece": "♞"
+      },
+      {
+        "index": 53,
+        "piece": "♞"
+      },
+      {
+        "index": 55,
+        "piece": "♞"
+      },
+      {
+        "index": 56,
+        "piece": "♞"
+      },
+      {
+        "index": 58,
+        "piece": "♞"
+      },
+      {
+        "index": 60,
+        "piece": "♞"
+      },
+      {
+        "index": 62,
+        "piece": "♞"
+      }
+    ],
+    "tour-fou": [
+      {
+        "index": 0,
+        "piece": "♝"
+      },
+      {
+        "index": 1,
+        "piece": "♝"
+      },
+      {
+        "index": 2,
+        "piece": "♝"
+      },
+      {
+        "index": 14,
+        "piece": "♜"
+      },
+      {
+        "index": 23,
+        "piece": "♜"
+      },
+      {
+        "index": 24,
+        "piece": "♝"
+      },
+      {
+        "index": 26,
+        "piece": "♝"
+      },
+      {
+        "index": 32,
+        "piece": "♝"
+      },
+      {
+        "index": 43,
+        "piece": "♜"
+      },
+      {
+        "index": 52,
+        "piece": "♜"
+      },
+      {
+        "index": 61,
+        "piece": "♜"
+      }
+    ],
+    "dame-roi": [
+      {
+        "index": 0,
+        "piece": "♛"
+      },
+      {
+        "index": 12,
+        "piece": "♚"
+      },
+      {
+        "index": 15,
+        "piece": "♚"
+      },
+      {
+        "index": 17,
+        "piece": "♛"
+      },
+      {
+        "index": 29,
+        "piece": "♚"
+      },
+      {
+        "index": 34,
+        "piece": "♛"
+      },
+      {
+        "index": 47,
+        "piece": "♚"
+      },
+      {
+        "index": 51,
+        "piece": "♛"
+      }
+    ],
+    "cavalier-fou": [
+      {
+        "index": 0,
+        "piece": "♝"
+      },
+      {
+        "index": 1,
+        "piece": "♝"
+      },
+      {
+        "index": 2,
+        "piece": "♝"
+      },
+      {
+        "index": 7,
+        "piece": "♞"
+      },
+      {
+        "index": 14,
+        "piece": "♞"
+      },
+      {
+        "index": 21,
+        "piece": "♞"
+      },
+      {
+        "index": 23,
+        "piece": "♞"
+      },
+      {
+        "index": 24,
+        "piece": "♝"
+      },
+      {
+        "index": 30,
+        "piece": "♞"
+      },
+      {
+        "index": 32,
+        "piece": "♝"
+      },
+      {
+        "index": 35,
+        "piece": "♞"
+      },
+      {
+        "index": 39,
+        "piece": "♞"
+      },
+      {
+        "index": 40,
+        "piece": "♝"
+      },
+      {
+        "index": 48,
+        "piece": "♝"
+      },
+      {
+        "index": 53,
+        "piece": "♞"
+      },
+      {
+        "index": 56,
+        "piece": "♞"
+      },
+      {
+        "index": 61,
+        "piece": "♝"
+      },
+      {
+        "index": 62,
+        "piece": "♞"
+      }
+    ],
+    "tour-pion": [
+      {
+        "index": 0,
+        "piece": "♟"
+      },
+      {
+        "index": 1,
+        "piece": "♟"
+      },
+      {
+        "index": 2,
+        "piece": "♟"
+      },
+      {
+        "index": 3,
+        "piece": "♟"
+      },
+      {
+        "index": 12,
+        "piece": "♜"
+      },
+      {
+        "index": 16,
+        "piece": "♟"
+      },
+      {
+        "index": 17,
+        "piece": "♟"
+      },
+      {
+        "index": 18,
+        "piece": "♟"
+      },
+      {
+        "index": 29,
+        "piece": "♜"
+      },
+      {
+        "index": 32,
+        "piece": "♟"
+      },
+      {
+        "index": 33,
+        "piece": "♟"
+      },
+      {
+        "index": 34,
+        "piece": "♟"
+      },
+      {
+        "index": 35,
+        "piece": "♟"
+      },
+      {
+        "index": 46,
+        "piece": "♜"
+      },
+      {
+        "index": 48,
+        "piece": "♟"
+      },
+      {
+        "index": 49,
+        "piece": "♟"
+      },
+      {
+        "index": 50,
+        "piece": "♟"
+      },
+      {
+        "index": 51,
+        "piece": "♟"
+      },
+      {
+        "index": 63,
+        "piece": "♜"
+      }
+    ],
+    "tour-dame": [
+      {
+        "index": 0,
+        "piece": "♛"
+      },
+      {
+        "index": 12,
+        "piece": "♜"
+      },
+      {
+        "index": 17,
+        "piece": "♛"
+      },
+      {
+        "index": 29,
+        "piece": "♜"
+      },
+      {
+        "index": 34,
+        "piece": "♛"
+      },
+      {
+        "index": 46,
+        "piece": "♜"
+      },
+      {
+        "index": 51,
+        "piece": "♛"
+      }
+    ]
+  },
+  "customValues": {
+    "tour-pion": {
+      "count1": 4,
+      "count2": 15
+    },
+    "tour-fou": {
+      "count1": 5,
+      "count2": 6
+    },
+    "dame-fou": {
+      "count1": 4,
+      "count2": 6
+    },
+    "dame-roi": {
+      "count1": 4,
+      "count2": 4
+    },
+    "cavalier-pion": {
+      "count1": 12,
+      "count2": 20
+    },
+    "cavalier-fou": {
+      "count1": 10,
+      "count2": 8
+    },
+    "fou-pion": {
+      "count1": 8,
+      "count2": 10
+    }
+  }
+}
