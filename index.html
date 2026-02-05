@@ -590,6 +590,12 @@
                     <button class="btn btn-save" onclick="savePosition()">💾 Sauvegarder Position</button>
                     <button class="btn btn-clear" onclick="clearBoard()">🗑️ Effacer</button>
                 </div>
+                <div class="controls" style="margin-top: 10px;">
+                    <button class="btn btn-save" onclick="exportAllPositions()" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);">📥 Exporter Tout</button>
+                    <button class="btn btn-save" onclick="document.getElementById('importFile').click()" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">📤 Importer</button>
+                </div>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importPositions(event)">
+                <div id="import-status" style="margin-top: 10px; text-align: center; font-size: 0.9em; color: #666;"></div>
             </div>
         </div>
     </div>
@@ -848,7 +854,10 @@
 
         function clearBoard() {
             const squares = document.querySelectorAll('.square');
-            squares.forEach(sq => sq.textContent = '');
+            squares.forEach(sq => {
+                sq.textContent = '';
+                sq.classList.remove('has-piece', 'attacked');
+            });
             pieceCounts = { piece1: 0, piece2: 0 };
             if (currentCombo) updateSelection();
         }
@@ -882,6 +891,7 @@
                     const squares = document.querySelectorAll('.square');
                     position.forEach(({ index, piece }) => {
                         squares[index].textContent = piece;
+                        squares[index].classList.add('has-piece');
                         if (piece === pieceSymbols[currentPiece1]) {
                             pieceCounts.piece1++;
                         } else if (piece === pieceSymbols[currentPiece2]) {
@@ -889,6 +899,7 @@
                         }
                     });
                     updateSelection();
+                    showAttackedSquares();
                 } catch (error) {
                     console.error('Erreur de chargement:', error);
                     clearBoard();
@@ -942,8 +953,137 @@
             });
         }
 
+        function exportAllPositions() {
+            const exportData = {
+                version: '1.0',
+                exportDate: new Date().toISOString(),
+                positions: {},
+                customValues: {}
+            };
+
+            // Récupérer toutes les positions
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('chess_position_')) {
+                    const combo = key.replace('chess_position_', '');
+                    exportData.positions[combo] = JSON.parse(localStorage.getItem(key));
+                }
+            }
+
+            // Récupérer les valeurs personnalisées
+            const customValues = localStorage.getItem('chess_custom_values');
+            if (customValues) {
+                exportData.customValues = JSON.parse(customValues);
+            }
+
+            // Créer le fichier et le télécharger
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `chess_positions_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showImportStatus('✅ Export réussi ! Fichier téléchargé.', 'green');
+        }
+
+        function importPositions(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importData = JSON.parse(e.target.result);
+
+                    if (!importData.positions) {
+                        showImportStatus('❌ Format de fichier invalide', 'red');
+                        return;
+                    }
+
+                    let importCount = 0;
+
+                    // Importer les positions
+                    Object.keys(importData.positions).forEach(combo => {
+                        localStorage.setItem(`chess_position_${combo}`, JSON.stringify(importData.positions[combo]));
+                        importCount++;
+                    });
+
+                    // Importer les valeurs personnalisées
+                    if (importData.customValues) {
+                        localStorage.setItem('chess_custom_values', JSON.stringify(importData.customValues));
+                        loadCustomValues();
+                    }
+
+                    showImportStatus(`✅ ${importCount} position(s) importée(s) avec succès !`, 'green');
+
+                    // Recharger la position actuelle si elle existe
+                    if (currentCombo) {
+                        loadPosition(currentCombo);
+                    }
+
+                } catch (error) {
+                    console.error('Erreur d\'import:', error);
+                    showImportStatus('❌ Erreur lors de l\'import du fichier', 'red');
+                }
+            };
+
+            reader.readAsText(file);
+            event.target.value = ''; // Reset l'input
+        }
+
+        function showImportStatus(message, color) {
+            const statusDiv = document.getElementById('import-status');
+            statusDiv.textContent = message;
+            statusDiv.style.color = color;
+            statusDiv.style.fontWeight = 'bold';
+
+            setTimeout(() => {
+                statusDiv.textContent = '';
+            }, 5000);
+        }
+
+        function autoImportOnStartup() {
+            // Vérifier si le localStorage est vide
+            const hasData = localStorage.getItem('chess_position_tour-pion') !== null;
+            
+            if (!hasData) {
+                // Données par défaut à importer automatiquement
+                const defaultData = {
+                    "version": "1.0",
+                    "positions": {
+                        "dame-fou": [{"index":0,"piece":"♛"},{"index":12,"piece":"♝"},{"index":14,"piece":"♝"},{"index":15,"piece":"♝"},{"index":17,"piece":"♛"},{"index":31,"piece":"♝"},{"index":34,"piece":"♛"},{"index":46,"piece":"♝"},{"index":47,"piece":"♝"},{"index":51,"piece":"♛"}],
+                        "dame-pion": [{"index":0,"piece":"♛"},{"index":15,"piece":"♟"},{"index":17,"piece":"♛"},{"index":29,"piece":"♟"},{"index":31,"piece":"♟"},{"index":34,"piece":"♛"},{"index":46,"piece":"♟"},{"index":47,"piece":"♟"},{"index":51,"piece":"♛"}],
+                        "dame-roi": [{"index":0,"piece":"♛"},{"index":12,"piece":"♚"},{"index":15,"piece":"♚"},{"index":17,"piece":"♛"},{"index":29,"piece":"♚"},{"index":34,"piece":"♛"},{"index":47,"piece":"♚"},{"index":51,"piece":"♛"}],
+                        "fou-pion": [{"index":0,"piece":"♝"},{"index":1,"piece":"♝"},{"index":2,"piece":"♝"},{"index":5,"piece":"♟"},{"index":7,"piece":"♟"},{"index":15,"piece":"♝"},{"index":21,"piece":"♟"},{"index":23,"piece":"♟"},{"index":24,"piece":"♝"},{"index":32,"piece":"♝"},{"index":35,"piece":"♟"},{"index":39,"piece":"♟"},{"index":40,"piece":"♟"},{"index":48,"piece":"♝"},{"index":52,"piece":"♝"},{"index":53,"piece":"♟"},{"index":56,"piece":"♟"},{"index":58,"piece":"♟"}],
+                        "roi-cavalier": [{"index":0,"piece":"♚"},{"index":2,"piece":"♚"},{"index":4,"piece":"♚"},{"index":6,"piece":"♚"},{"index":16,"piece":"♚"},{"index":18,"piece":"♚"},{"index":20,"piece":"♚"},{"index":22,"piece":"♚"},{"index":40,"piece":"♞"},{"index":42,"piece":"♞"},{"index":44,"piece":"♞"},{"index":46,"piece":"♞"},{"index":49,"piece":"♞"},{"index":51,"piece":"♞"},{"index":53,"piece":"♞"},{"index":55,"piece":"♞"},{"index":56,"piece":"♞"},{"index":58,"piece":"♞"},{"index":60,"piece":"♞"},{"index":62,"piece":"♞"}],
+                        "roi-fou": [{"index":0,"piece":"♝"},{"index":1,"piece":"♝"},{"index":2,"piece":"♝"},{"index":7,"piece":"♚"},{"index":13,"piece":"♚"},{"index":23,"piece":"♚"},{"index":24,"piece":"♝"},{"index":32,"piece":"♝"},{"index":34,"piece":"♚"},{"index":39,"piece":"♚"},{"index":40,"piece":"♝"},{"index":44,"piece":"♚"},{"index":57,"piece":"♚"},{"index":61,"piece":"♚"}],
+                        "roi-pion": [{"index":0,"piece":"♟"},{"index":1,"piece":"♟"},{"index":2,"piece":"♟"},{"index":3,"piece":"♟"},{"index":4,"piece":"♟"},{"index":5,"piece":"♟"},{"index":6,"piece":"♟"},{"index":7,"piece":"♟"},{"index":16,"piece":"♟"},{"index":17,"piece":"♟"},{"index":18,"piece":"♟"},{"index":19,"piece":"♟"},{"index":20,"piece":"♟"},{"index":21,"piece":"♟"},{"index":22,"piece":"♟"},{"index":23,"piece":"♟"},{"index":40,"piece":"♚"},{"index":42,"piece":"♚"},{"index":44,"piece":"♚"},{"index":46,"piece":"♚"},{"index":56,"piece":"♚"},{"index":58,"piece":"♚"},{"index":60,"piece":"♚"},{"index":62,"piece":"♚"}],
+                        "tour-cavalier": [{"index":0,"piece":"♜"},{"index":11,"piece":"♜"},{"index":17,"piece":"♜"},{"index":26,"piece":"♜"},{"index":37,"piece":"♞"},{"index":39,"piece":"♞"},{"index":44,"piece":"♞"},{"index":46,"piece":"♞"},{"index":53,"piece":"♞"},{"index":55,"piece":"♞"},{"index":60,"piece":"♞"},{"index":62,"piece":"♞"}],
+                        "tour-dame": [{"index":0,"piece":"♛"},{"index":12,"piece":"♜"},{"index":17,"piece":"♛"},{"index":29,"piece":"♜"},{"index":34,"piece":"♛"},{"index":46,"piece":"♜"},{"index":51,"piece":"♛"}],
+                        "tour-fou": [{"index":0,"piece":"♝"},{"index":1,"piece":"♝"},{"index":2,"piece":"♝"},{"index":14,"piece":"♜"},{"index":23,"piece":"♜"},{"index":24,"piece":"♝"},{"index":26,"piece":"♝"},{"index":32,"piece":"♝"},{"index":43,"piece":"♜"},{"index":52,"piece":"♜"},{"index":61,"piece":"♜"}],
+                        "tour-pion": [{"index":0,"piece":"♟"},{"index":1,"piece":"♟"},{"index":2,"piece":"♟"},{"index":3,"piece":"♟"},{"index":12,"piece":"♜"},{"index":16,"piece":"♟"},{"index":17,"piece":"♟"},{"index":18,"piece":"♟"},{"index":29,"piece":"♜"},{"index":32,"piece":"♟"},{"index":33,"piece":"♟"},{"index":34,"piece":"♟"},{"index":35,"piece":"♟"},{"index":46,"piece":"♜"},{"index":48,"piece":"♟"},{"index":49,"piece":"♟"},{"index":50,"piece":"♟"},{"index":51,"piece":"♟"},{"index":63,"piece":"♜"}],
+                        "tour-roi": [{"index":0,"piece":"♜"},{"index":9,"piece":"♜"},{"index":18,"piece":"♜"},{"index":27,"piece":"♜"},{"index":44,"piece":"♚"},{"index":46,"piece":"♚"},{"index":60,"piece":"♚"},{"index":62,"piece":"♚"}]
+                    },
+                    "customValues": {}
+                };
+
+                // Importer automatiquement les données
+                Object.keys(defaultData.positions).forEach(combo => {
+                    localStorage.setItem(`chess_position_${combo}`, JSON.stringify(defaultData.positions[combo]));
+                });
+
+                showImportStatus('✅ Positions par défaut chargées automatiquement !', '#667eea');
+            }
+        }
+
         createBoard();
         loadCustomValues();
+        autoImportOnStartup();
     </script>
 </body>
 </html>
