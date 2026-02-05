@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Maximum de Pièces d'Échecs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 600px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .piece-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #f8f9ff, #ffffff);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .piece-row:hover {
+            background: linear-gradient(to right, #e8f0ff, #f8f9ff);
+            transform: translateX(5px);
+        }
+
+        .piece-row.selected {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border-left-color: #fff;
+        }
+
+        .piece-row.selected .piece-name,
+        .piece-row.selected .count-label {
+            color: white;
+        }
+
+        .piece-row.selected .count-value {
+            background: white;
+            color: #764ba2;
+        }
+
+        .piece-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .piece-count {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .count-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .count-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .count-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #764ba2;
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .count-value:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .count-value.editing {
+            background: white;
+            padding: 0;
+        }
+
+        .count-value input {
+            width: 60px;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            padding: 5px;
+            background: white;
+        }
+
+        .plus {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .board-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 20px;
+        }
+
+        .board-header {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            border: 3px solid #333;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            margin: 0 auto;
+        }
+
+        .square {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .square:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .square.white {
+            background: #f0d9b5;
+        }
+
+        .square.black {
+            background: #b58863;
+        }
+
+        .square.attacked {
+            position: relative;
+        }
+
+        .square.attacked::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 0, 0, 0.6);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .square.attacked.has-piece::after {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.3);
+            border-radius: 0;
+            border: 3px solid rgba(255, 0, 0, 0.8);
+        }
+
+        .square.has-piece {
+            /* Marker pour les cases avec des pièces */
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .current-selection {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .current-selection strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 1400px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .board-section {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chessboard {
+                grid-template-columns: repeat(8, 45px);
+                grid-template-rows: repeat(8, 45px);
+            }
+
+            .square {
+                width: 45px;
+                height: 45px;
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>♟️ Placement Maximum de Pièces d'Échecs ♟️</h1>
+        <p class="subtitle">Cliquez sur une combinaison pour placer les pièces sur l'échiquier</p>
+
+        <div class="main-layout">
+            <!-- Grille des combinaisons -->
+            <div class="grid">
+                <!-- Tours -->
+                <div class="card">
+                    <div class="card-header">♜ Tours</div>
+                    <div class="piece-row" data-combo="tour-pion" data-p1="tour" data-c1="4" data-p2="pion" data-c2="12">
+                        <span class="piece-name">Tours + Pions</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Tours</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Pions</span>
+                                <span class="count-value">12</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="tour-dame" data-p1="dame" data-c1="4" data-p2="tour" data-c2="3">
+                        <span class="piece-name">Tours + Dames</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Dames</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Tours</span>
+                                <span class="count-value">3</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="tour-fou" data-p1="tour" data-c1="4" data-p2="fou" data-c2="5">
+                        <span class="piece-name">Tours + Fous</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Tours</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Fous</span>
+                                <span class="count-value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="tour-cavalier" data-p1="tour" data-c1="4" data-p2="cavalier" data-c2="8">
+                        <span class="piece-name">Tours + Cavaliers</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Tours</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Cavaliers</span>
+                                <span class="count-value">8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="tour-roi" data-p1="tour" data-c1="4" data-p2="roi" data-c2="4">
+                        <span class="piece-name">Tours + Roi</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Tours</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Roi</span>
+                                <span class="count-value">4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dames -->
+                <div class="card">
+                    <div class="card-header">♛ Dames</div>
+                    <div class="piece-row" data-combo="dame-pion" data-p1="dame" data-c1="4" data-p2="pion" data-c2="5">
+                        <span class="piece-name">Dames + Pions</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Dames</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Pions</span>
+                                <span class="count-value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="dame-roi" data-p1="dame" data-c1="4" data-p2="roi" data-c2="4">
+                        <span class="piece-name">Dames + Roi</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Dames</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Roi</span>
+                                <span class="count-value">4</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="dame-cavalier" data-p1="dame" data-c1="4" data-p2="cavalier" data-c2="5">
+                        <span class="piece-name">Dames + Cavaliers</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Dames</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Cavaliers</span>
+                                <span class="count-value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="dame-fou" data-p1="dame" data-c1="4" data-p2="fou" data-c2="5">
+                        <span class="piece-name">Dames + Fous</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Dames</span>
+                                <span class="count-value">4</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Fous</span>
+                                <span class="count-value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roi -->
+                <div class="card">
+                    <div class="card-header">♚ Roi</div>
+                    <div class="piece-row" data-combo="roi-pion" data-p1="roi" data-c1="8" data-p2="pion" data-c2="16">
+                        <span class="piece-name">Roi + Pions</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Roi</span>
+                                <span class="count-value">8</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Pions</span>
+                                <span class="count-value">16</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="roi-fou" data-p1="roi" data-c1="8" data-p2="fou" data-c2="6">
+                        <span class="piece-name">Roi + Fous</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Roi</span>
+                                <span class="count-value">8</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Fous</span>
+                                <span class="count-value">6</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="roi-cavalier" data-p1="roi" data-c1="8" data-p2="cavalier" data-c2="12">
+                        <span class="piece-name">Roi + Cavaliers</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Roi</span>
+                                <span class="count-value">8</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Cavaliers</span>
+                                <span class="count-value">12</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cavaliers -->
+                <div class="card">
+                    <div class="card-header">♞ Cavaliers</div>
+                    <div class="piece-row" data-combo="cavalier-pion" data-p1="cavalier" data-c1="12" data-p2="pion" data-c2="16">
+                        <span class="piece-name">Cavaliers + Pions</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Cavaliers</span>
+                                <span class="count-value">12</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Pions</span>
+                                <span class="count-value">16</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="piece-row" data-combo="cavalier-fou" data-p1="cavalier" data-c1="8" data-p2="fou" data-c2="8">
+                        <span class="piece-name">Cavaliers + Fous</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Cavaliers</span>
+                                <span class="count-value">8</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Fous</span>
+                                <span class="count-value">8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fous -->
+                <div class="card">
+                    <div class="card-header">♝ Fous</div>
+                    <div class="piece-row" data-combo="fou-pion" data-p1="fou" data-c1="8" data-p2="pion" data-c2="6">
+                        <span class="piece-name">Fous + Pions</span>
+                        <div class="piece-count">
+                            <div class="count-item">
+                                <span class="count-label">Fous</span>
+                                <span class="count-value">8</span>
+                            </div>
+                            <span class="plus">+</span>
+                            <div class="count-item">
+                                <span class="count-label">Pions</span>
+                                <span class="count-value">6</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Échiquier -->
+            <div class="board-section">
+                <div class="board-header">Échiquier</div>
+                <div class="current-selection" id="current-selection">
+                    Sélectionnez une combinaison
+                </div>
+                
+                <div class="chessboard" id="chessboard"></div>
+                <div class="controls">
+                    <button class="btn btn-save" onclick="savePosition()">💾 Sauvegarder Position</button>
+                    <button class="btn btn-clear" onclick="clearBoard()">🗑️ Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pieceSymbols = {
+            'tour': '♜',
+            'dame': '♛',
+            'roi': '♚',
+            'cavalier': '♞',
+            'fou': '♝',
+            'pion': '♟'
+        };
+
+        let currentCombo = null;
+        let currentPiece1 = null;
+        let currentPiece2 = null;
+        let placementMode = null;
+        let pieceCounts = { piece1: 0, piece2: 0 };
+        let maxCounts = { piece1: 0, piece2: 0 };
+        let savedPositions = {};
+
+        function createBoard() {
+            const board = document.getElementById('chessboard');
+            board.innerHTML = '';
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    square.className = 'square';
+                    square.classList.add((row + col) % 2 === 0 ? 'white' : 'black');
+                    square.dataset.row = row;
+                    square.dataset.col = col;
+                    square.addEventListener('click', () => togglePiece(square));
+                    board.appendChild(square);
+                }
+            }
+        }
+
+        function togglePiece(square) {
+            if (!currentCombo) return;
+
+            const currentPiece = square.textContent;
+            
+            if (currentPiece === pieceSymbols[currentPiece1]) {
+                square.textContent = '';
+                square.classList.remove('has-piece');
+                pieceCounts.piece1--;
+            } else if (currentPiece === pieceSymbols[currentPiece2]) {
+                square.textContent = '';
+                square.classList.remove('has-piece');
+                pieceCounts.piece2--;
+            } else if (currentPiece === '') {
+                if (pieceCounts.piece1 < maxCounts.piece1) {
+                    square.textContent = pieceSymbols[currentPiece1];
+                    square.classList.add('has-piece');
+                    pieceCounts.piece1++;
+                } else if (pieceCounts.piece2 < maxCounts.piece2) {
+                    square.textContent = pieceSymbols[currentPiece2];
+                    square.classList.add('has-piece');
+                    pieceCounts.piece2++;
+                }
+            }
+
+            updateSelection();
+            showAttackedSquares();
+        }
+
+        function showAttackedSquares() {
+            // Effacer toutes les marques d'attaque
+            const allSquares = document.querySelectorAll('.square');
+            allSquares.forEach(sq => sq.classList.remove('attacked'));
+
+            // Pour chaque pièce sur l'échiquier, montrer ses attaques
+            allSquares.forEach(square => {
+                const piece = square.textContent;
+                if (!piece) return;
+
+                const row = parseInt(square.dataset.row);
+                const col = parseInt(square.dataset.col);
+                
+                // Déterminer le type de pièce
+                let pieceType = '';
+                for (const [type, symbol] of Object.entries(pieceSymbols)) {
+                    if (symbol === piece) {
+                        pieceType = type;
+                        break;
+                    }
+                }
+
+                const attackedSquares = getAttackedSquares(row, col, pieceType);
+                attackedSquares.forEach(pos => {
+                    const targetSquare = document.querySelector(`[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                    if (targetSquare) {
+                        targetSquare.classList.add('attacked');
+                        if (targetSquare.textContent) {
+                            targetSquare.classList.add('has-piece');
+                        }
+                    }
+                });
+            });
+        }
+
+        function getAttackedSquares(row, col, pieceType) {
+            const attacked = [];
+
+            switch (pieceType) {
+                case 'pion':
+                    // Les pions attaquent en diagonale (une case)
+                    if (row > 0) {
+                        if (col > 0) attacked.push({ row: row - 1, col: col - 1 });
+                        if (col < 7) attacked.push({ row: row - 1, col: col + 1 });
+                    }
+                    break;
+
+                case 'cavalier':
+                    // Le cavalier attaque en L
+                    const knightMoves = [
+                        [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                        [1, -2], [1, 2], [2, -1], [2, 1]
+                    ];
+                    knightMoves.forEach(([dr, dc]) => {
+                        const newRow = row + dr;
+                        const newCol = col + dc;
+                        if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                            attacked.push({ row: newRow, col: newCol });
+                        }
+                    });
+                    break;
+
+                case 'fou':
+                    // Le fou attaque en diagonale
+                    for (let i = 1; i < 8; i++) {
+                        if (row + i < 8 && col + i < 8) attacked.push({ row: row + i, col: col + i });
+                        if (row + i < 8 && col - i >= 0) attacked.push({ row: row + i, col: col - i });
+                        if (row - i >= 0 && col + i < 8) attacked.push({ row: row - i, col: col + i });
+                        if (row - i >= 0 && col - i >= 0) attacked.push({ row: row - i, col: col - i });
+                    }
+                    break;
+
+                case 'tour':
+                    // La tour attaque horizontalement et verticalement
+                    for (let i = 0; i < 8; i++) {
+                        if (i !== row) attacked.push({ row: i, col: col });
+                        if (i !== col) attacked.push({ row: row, col: i });
+                    }
+                    break;
+
+                case 'dame':
+                    // La dame combine tour et fou
+                    // Lignes et colonnes (comme la tour)
+                    for (let i = 0; i < 8; i++) {
+                        if (i !== row) attacked.push({ row: i, col: col });
+                        if (i !== col) attacked.push({ row: row, col: i });
+                    }
+                    // Diagonales (comme le fou)
+                    for (let i = 1; i < 8; i++) {
+                        if (row + i < 8 && col + i < 8) attacked.push({ row: row + i, col: col + i });
+                        if (row + i < 8 && col - i >= 0) attacked.push({ row: row + i, col: col - i });
+                        if (row - i >= 0 && col + i < 8) attacked.push({ row: row - i, col: col + i });
+                        if (row - i >= 0 && col - i >= 0) attacked.push({ row: row - i, col: col - i });
+                    }
+                    break;
+
+                case 'roi':
+                    // Le roi attaque toutes les cases adjacentes
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            if (dr === 0 && dc === 0) continue;
+                            const newRow = row + dr;
+                            const newCol = col + dc;
+                            if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                                attacked.push({ row: newRow, col: newCol });
+                            }
+                        }
+                    }
+                    break;
+            }
+
+            return attacked;
+        }
+
+        function updateSelection() {
+            const piece1Name = currentPiece1.charAt(0).toUpperCase() + currentPiece1.slice(1);
+            const piece2Name = currentPiece2.charAt(0).toUpperCase() + currentPiece2.slice(1);
+            document.getElementById('current-selection').innerHTML = 
+                `<strong>${piece1Name}s: ${pieceCounts.piece1}/${maxCounts.piece1}</strong> | <strong>${piece2Name}s: ${pieceCounts.piece2}/${maxCounts.piece2}</strong>`;
+        }
+
+        function makeCountEditable(countElement, combo, pieceIndex) {
+            countElement.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                const currentValue = this.textContent;
+                this.classList.add('editing');
+                
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = '0';
+                input.max = '64';
+                input.value = currentValue;
+                
+                this.textContent = '';
+                this.appendChild(input);
+                input.focus();
+                input.select();
+                
+                const saveValue = () => {
+                    const newValue = parseInt(input.value);
+                    
+                    if (newValue >= 0 && newValue <= 64) {
+                        countElement.textContent = newValue;
+                        countElement.classList.remove('editing');
+                        
+                        // Sauvegarder la valeur
+                        const customValues = JSON.parse(localStorage.getItem('chess_custom_values') || '{}');
+                        if (!customValues[combo]) {
+                            const row = countElement.closest('.piece-row');
+                            customValues[combo] = {
+                                count1: parseInt(row.dataset.c1),
+                                count2: parseInt(row.dataset.c2)
+                            };
+                        }
+                        
+                        if (pieceIndex === 1) {
+                            customValues[combo].count1 = newValue;
+                        } else {
+                            customValues[combo].count2 = newValue;
+                        }
+                        
+                        localStorage.setItem('chess_custom_values', JSON.stringify(customValues));
+                        
+                        // Mettre à jour si c'est la combinaison active
+                        if (currentCombo === combo) {
+                            if (pieceIndex === 1) {
+                                maxCounts.piece1 = newValue;
+                            } else {
+                                maxCounts.piece2 = newValue;
+                            }
+                            updateSelection();
+                        }
+                    } else {
+                        countElement.textContent = currentValue;
+                        countElement.classList.remove('editing');
+                    }
+                };
+                
+                input.addEventListener('blur', saveValue);
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        saveValue();
+                    }
+                });
+            });
+        }
+
+        function clearBoard() {
+            const squares = document.querySelectorAll('.square');
+            squares.forEach(sq => sq.textContent = '');
+            pieceCounts = { piece1: 0, piece2: 0 };
+            if (currentCombo) updateSelection();
+        }
+
+        function savePosition() {
+            if (!currentCombo) {
+                alert('Veuillez sélectionner une combinaison d\'abord');
+                return;
+            }
+
+            const squares = document.querySelectorAll('.square');
+            const position = [];
+            squares.forEach((sq, idx) => {
+                if (sq.textContent) {
+                    position.push({ index: idx, piece: sq.textContent });
+                }
+            });
+
+            localStorage.setItem(`chess_position_${currentCombo}`, JSON.stringify(position));
+            alert('Position sauvegardée avec succès !');
+        }
+
+        function loadPosition(combo) {
+            const savedData = localStorage.getItem(`chess_position_${combo}`);
+            
+            if (savedData) {
+                try {
+                    const position = JSON.parse(savedData);
+                    clearBoard();
+                    
+                    const squares = document.querySelectorAll('.square');
+                    position.forEach(({ index, piece }) => {
+                        squares[index].textContent = piece;
+                        if (piece === pieceSymbols[currentPiece1]) {
+                            pieceCounts.piece1++;
+                        } else if (piece === pieceSymbols[currentPiece2]) {
+                            pieceCounts.piece2++;
+                        }
+                    });
+                    updateSelection();
+                } catch (error) {
+                    console.error('Erreur de chargement:', error);
+                    clearBoard();
+                }
+            } else {
+                clearBoard();
+            }
+        }
+
+        document.querySelectorAll('.piece-row').forEach(row => {
+            row.addEventListener('click', function() {
+                document.querySelectorAll('.piece-row').forEach(r => r.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                currentCombo = this.dataset.combo;
+                currentPiece1 = this.dataset.p1;
+                currentPiece2 = this.dataset.p2;
+                
+                // Charger les valeurs personnalisées si elles existent
+                const customValues = JSON.parse(localStorage.getItem('chess_custom_values') || '{}');
+                if (customValues[currentCombo]) {
+                    maxCounts.piece1 = customValues[currentCombo].count1;
+                    maxCounts.piece2 = customValues[currentCombo].count2;
+                } else {
+                    maxCounts.piece1 = parseInt(this.dataset.c1);
+                    maxCounts.piece2 = parseInt(this.dataset.c2);
+                }
+                
+                pieceCounts = { piece1: 0, piece2: 0 };
+
+                loadPosition(currentCombo);
+            });
+            
+            // Rendre les valeurs éditables
+            const countValues = row.querySelectorAll('.count-value');
+            const combo = row.dataset.combo;
+            makeCountEditable(countValues[0], combo, 1);
+            makeCountEditable(countValues[1], combo, 2);
+        });
+        
+        // Charger les valeurs personnalisées au démarrage
+        function loadCustomValues() {
+            const customValues = JSON.parse(localStorage.getItem('chess_custom_values') || '{}');
+            Object.keys(customValues).forEach(combo => {
+                const row = document.querySelector(`.piece-row[data-combo="${combo}"]`);
+                if (row) {
+                    const countValues = row.querySelectorAll('.count-value');
+                    countValues[0].textContent = customValues[combo].count1;
+                    countValues[1].textContent = customValues[combo].count2;
+                }
+            });
+        }
+
+        createBoard();
+        loadCustomValues();
+    </script>
+</body>
+</html>
